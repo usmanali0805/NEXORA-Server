@@ -1,9 +1,13 @@
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcrypt'
+import User from '../models/Usermodel.js';
+import dotenv from 'dotenv'
+dotenv.config()
 
 export async function SignupController (req , res){
      try {
-        const { email, password, name } = req.body
+        const {name, email, password } = req.body
+        
         if (!email || !password || !name) {
             return res.status(400).json({
                 status: false,
@@ -14,7 +18,7 @@ export async function SignupController (req , res){
         bcrypt.hash(password, 12, async function (err, hash) {
             try {
                 req.body.password = hash
-                const myUser = await newuser.create(req.body)
+                const myUser = await User.create(req.body)
                 return res.status(200).json({
                     status: true,
                     message: "User created successfully",
@@ -34,10 +38,10 @@ export async function SignupController (req , res){
             status: false,
             message: error.message
         })
-
     }
 }
-export async function LoginController (){
+
+export async function LoginController (req , res){
     try {
         const { email, password } = req.body;
 
@@ -47,7 +51,7 @@ export async function LoginController (){
                 message: "Please fill the required fields"
             })
         }
-        const myUser = await newuser.findOne({
+        const myUser = await User.findOne({
             email
         }).select("+password")
 
